@@ -1,0 +1,52 @@
+# dependencies
+node_modules
+
+# output
+out
+dist
+.output
+.tanstack
+*.tgz
+
+# code coverage
+coverage
+*.lcov
+
+# logs
+logs
+_.log
+report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
+
+# dotenv environment variable files
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
+.dev.vars
+.dev.vars.*
+
+# caches
+.eslintcache
+.cache
+*.tsbuildinfo
+
+# Others
+.config/
+.wrangler
+*.pdb
+.idea
+.vscode/
+*.iml
+.DS_Store
+scheduled_task.lock
+.logs/
+.worktrees/
+.tests/
+.deploy/
+
+# Cargo
+target/
+Cargo.lock
+**/*.rs.bk
+
