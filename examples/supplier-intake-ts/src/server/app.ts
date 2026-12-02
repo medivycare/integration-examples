@@ -1,5 +1,6 @@
 import { Hono } from "hono"
 import type { Db } from "./db"
+import { requireToken } from "./auth"
 import { toProblem } from "./errors"
 import * as invoices from "./invoices"
 import type { MedivyClients } from "./medivy"
@@ -8,11 +9,14 @@ export interface AppDeps {
   db: Db
   clients: MedivyClients
   outletId: string
+  /** shared secret for every /api route; null = no check (ALLOW_INSECURE_DEV=1) */
+  appToken: string | null
 }
 
 /** The JSON API the React page calls. Handlers only parse, call and map. */
-export function createApp({ db, clients, outletId }: AppDeps) {
+export function createApp({ db, clients, outletId, appToken }: AppDeps) {
   return new Hono()
+    .use("/api/*", requireToken(appToken))
     .onError((e, c) => {
       const { status, problem } = toProblem(e)
       return c.json({ error: problem }, status as 400)

@@ -10,7 +10,7 @@ afterEach(() => env.medivy.stop())
 async function receivedInvoice() {
   env = setup()
   await runIntake(env.db, env.clients.intake, "otl-1", CSV)
-  const { data } = await (await env.app.request("/api/invoices")).json()
+  const { data } = await (await env.get("/api/invoices")).json()
   await env.post(`/api/invoices/${data[0].id}/approve`)
   return data[0].medivyInvoiceId as string
 }
@@ -19,7 +19,7 @@ const problem = async (res: Response) => (await res.json()).error
 
 test("finance lists received invoices that are not in the ledger yet (status=received, journalStatus=none)", async () => {
   const id = await receivedInvoice()
-  const { data } = await (await env.app.request("/api/finance/invoices")).json()
+  const { data } = await (await env.get("/api/finance/invoices")).json()
   expect(data.map((i: { id: string }) => i.id)).toEqual([id]) // INV-2 is still a draft
 })
 
@@ -28,7 +28,7 @@ test("Post journal uses the FINANCE key and takes the invoice off the list", asy
   const res = await journal(id)
   expect(res.status).toBe(200)
   expect((await res.json()).data).toMatchObject({ id, journalStatus: "posted", journalEntryId: `jrn-${id}` })
-  expect((await (await env.app.request("/api/finance/invoices")).json()).data).toEqual([])
+  expect((await (await env.get("/api/finance/invoices")).json()).data).toEqual([])
   expect(env.db.select().from(journalKeys).all()).toHaveLength(1) // the key stays with the record
 })
 

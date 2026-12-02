@@ -10,7 +10,7 @@ afterEach(() => env.medivy.stop())
 async function queue() {
   env = setup()
   await runIntake(env.db, env.clients.intake, "otl-1", CSV)
-  const { data } = await (await env.app.request("/api/invoices")).json()
+  const { data } = await (await env.get("/api/invoices")).json()
   return data as { id: string; invoiceNumber: string; medivyInvoiceId: string; linesTotal: number }[]
 }
 
@@ -30,7 +30,7 @@ test("approve receives the goods with the INTAKE key and posts NO journal", asyn
   expect(medivyInvoice.status).toBe("received")
   expect(medivyInvoice.journalStatus).toBe("none")
   expect(env.db.select().from(supplierInvoices).where(eq(supplierInvoices.id, inv!.id)).get()).toMatchObject({ status: "received" })
-  expect((await (await env.app.request("/api/invoices")).json()).data).toHaveLength(1) // left the queue
+  expect((await (await env.get("/api/invoices")).json()).data).toHaveLength(1) // left the queue
 })
 
 test("approve survives a timeout: the stored receive key is re-sent and the receipt happens once", async () => {

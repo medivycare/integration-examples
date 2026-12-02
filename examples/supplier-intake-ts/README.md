@@ -51,9 +51,28 @@ bun run build && bun run start  # http://localhost:3000
 ```
 
 Development: `bun run dev:server` and `bun run dev:web` (Vite on :5173 proxies `/api`).
-The sample CSV uses SKUs and supplier ids you must replace with your own: a SKU must
-exist as a variant in Medivy (an unknown SKU holds back its whole invoice and is
-reported), and `supplierId` is a Medivy supplier id.
+
+### Pick real SKUs and supplier ids
+
+`sample/supplier-invoices.csv` holds **placeholders** (there is no standard demo seed in
+Medivy). Replace them with ids from your own environment:
+
+- **SKUs:** `bun run products` lists `SKU<TAB>name` of every active variant (the intake key's
+  `catalog:read`); `bun run products para` narrows by search. Same data as `GET /v1/products`.
+  An unknown SKU holds back its whole invoice and is reported by the CLI.
+- **Supplier ids:** `supplierId` is the supplier's Medivy contact id, as in `GET /v1/contacts?q=<name>`
+  (scope `crm:read`, which neither example key has: use a throwaway read-only key, or copy the id
+  from the supplier's page in the dashboard). Medivy rejects an id that is not a usable supplier
+  with a 4xx, which the CLI prints.
+
+Set `APP_TOKEN` in `.env`: the page asks for it once per load (kept in memory, never in
+`localStorage`) and sends it as `Authorization: Bearer <token>` on every `/api` call. The server
+won't start without it unless you set `ALLOW_INSECURE_DEV=1` for a local experiment. The
+intake CLI never needs it.
+
+**This is a placeholder for your real authentication, not a production design.** One shared
+secret means everyone who has it can approve and post journals. In a real system put the
+app behind your own login or SSO and give approving and journal posting to different roles.
 
 Quality: `bun test` (no network), `bun run typecheck`, `bun run build`.
 
@@ -61,7 +80,7 @@ Quality: `bun test` (no network), `bun run typecheck`, `bun run build`.
 
 | Step | Medivy call | Key |
 |---|---|---|
-| `bun run intake file.csv`: resolve SKUs | `GET /v1/products` (`products.listAll`) | intake |
+| `bun run intake file.csv`: resolve SKUs (`bun run products` is the same call) | `GET /v1/products` (`products.listAll`) | intake |
 | ...create one draft per (supplier, invoiceNumber) | `POST /v1/purchase-invoices` (`purchaseInvoices.create`) | intake |
 | Approve | `POST /v1/purchase-invoices/{id}/receive` | intake |
 | Finance list | `GET /v1/purchase-invoices?outletId&status=received&journalStatus=none` | finance |
@@ -81,7 +100,7 @@ first answer instead of creating a second invoice.
 `tests/fake-medivy.ts` is a small Medivy impersonator on `Bun.serve` (products,
 purchase-invoices create/get/list/receive/journal, per-key scopes, error bodies
 `{ error: { code, message, requestId, details? } }`, Idempotency-Key replay). The suite
-covers CSV grouping, a retry after a simulated timeout (same key re-sent, one invoice),
+covers the token gate, CSV grouping, a retry after a simulated timeout (same key re-sent, one invoice),
 approve with `journalStatus` staying `none`, the finance journal, a key forgotten after a
 refusal, and every typed refusal. The fake is an approximation of the contract
 ([`openapi/public-v1.openapi.json`](../../openapi/public-v1.openapi.json)); it does
@@ -89,8 +108,7 @@ not replace trying the example against a dev environment.
 
 ## Intentionally left out
 
-Authentication of the UI users (put it behind your own login: anyone who reaches the
-page can approve), purchase orders, tax codes and discounts on the invoice, units
+Real authentication and roles (only the shared `APP_TOKEN` placeholder), purchase orders, tax codes and discounts on the invoice, units
 other than the base unit, deleting the Medivy draft on reject (v1 cannot; delete it in
 the dashboard), voiding, supplier payments, reconciling an invoice received outside this
 app, multiple outlets, and a production-grade CSV parser or job runner.
