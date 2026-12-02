@@ -10,7 +10,7 @@ digest of one day of a Medivy organization:
 5. shifts open right now with cash movement totals (`GET /v1/pos-sessions`, then `GET /v1/pos-sessions/{id}`)
 6. a gross margin line, **only if** the key has `cost:read`
 
-It is an example, not a product: about 700 lines of Rust, no database, one
+It is an example, not a product: about 900 lines of Rust under `src/` (a third of it comments and unit tests), no database, one
 blocking HTTP client. There is no Rust SDK, so `src/models.rs` holds small serde
 structs for only the fields the digest reads (the contract is
 [`openapi/public-v1.openapi.json`](../../openapi/public-v1.openapi.json)).
