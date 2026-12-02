@@ -8,7 +8,7 @@ API that integrators trip over.
 |---|---|---|---|
 | [`examples/daily-digest-rust`](examples/daily-digest-rust) | Rust | A read-only daily digest: revenue, top sellers, expiring batches, low stock, open shifts | `reports:read`, `stock:read`, `pos:read` (+ `cost:read` for margin) |
 | [`examples/store-sync-go`](examples/store-sync-go) | Go (chi, sqlc, atlas) | Online-store stock and order sync: shop orders become Medivy sales, idempotently | `catalog:read`, `stock:read`, `stock:write`, `sales:write`; `sales:read` for refunds, `org:read` once to find the payment channel |
-| [`examples/supplier-intake-ts`](examples/supplier-intake-ts) | TypeScript (bun, hono, drizzle, react, `@medivy/sdk`) | Supplier invoice intake with an approval gate; journals are posted as a separate, deliberate step | `purchase:read`, `purchase:write`, `accounting:write` (finance key only) |
+| [`examples/supplier-intake-ts`](examples/supplier-intake-ts) | TypeScript (bun, hono, drizzle, react, `@medivy/sdk`) | Supplier invoice intake with an approval gate; journals are posted as a separate, deliberate step | intake key: `catalog:read`, `purchase:read`, `purchase:write`; finance key: `purchase:read`, `accounting:write` |
 
 ## Getting started
 
