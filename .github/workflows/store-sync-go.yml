@@ -1,0 +1,28 @@
+name: store-sync-go
+
+on:
+  push:
+    paths: ["examples/store-sync-go/**", ".github/workflows/store-sync-go.yml"]
+  pull_request:
+    paths: ["examples/store-sync-go/**", ".github/workflows/store-sync-go.yml"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/store-sync-go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: examples/store-sync-go/go.mod
+          cache-dependency-path: examples/store-sync-go/go.sum
+      # sqlc and atlas are pinned in the Makefile (SQLC_VERSION, ATLAS_VERSION)
+      # and fetched on demand. migrate-check: migrations validate, db/schema.sql
+      # has no un-migrated change, they apply to an empty SQLite file, and
+      # `sqlc generate` leaves internal/store unchanged (fails on drift).
+      - run: make migrate-check
+      - run: go vet ./...
+      - run: test -z "$(gofmt -l .)"
+      - run: go test ./...
