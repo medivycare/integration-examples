@@ -1,0 +1,19 @@
+:root { font-family: system-ui, sans-serif; color: #1c2430; background: #f5f6f8; }
+main { max-width: 60rem; margin: 0 auto; padding: 1.5rem 1rem; }
+nav { display: flex; gap: .5rem; margin-bottom: 1rem; }
+button { font: inherit; padding: .4rem .9rem; border: 1px solid #2563eb; background: #2563eb; color: #fff; border-radius: 6px; cursor: pointer; }
+button.secondary, nav button { background: #fff; color: #2563eb; }
+nav button.active { background: #2563eb; color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+.card { background: #fff; border: 1px solid #dde1e7; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; width: 100%; box-sizing: border-box; }
+.card header { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+.card h3 { margin: 0; }
+.actions { display: flex; gap: .5rem; }
+table { border-collapse: collapse; width: 100%; margin-top: .75rem; }
+th, td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid #eceff3; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+tfoot td { font-weight: 600; }
+.notice { background: #e8f5ec; border: 1px solid #b6dfc3; padding: .6rem .8rem; border-radius: 6px; }
+.problem { background: #fdecec; border: 1px solid #f1b5b5; padding: .6rem .8rem; border-radius: 6px; }
+.problem p { margin: .25rem 0; }
+.empty { color: #5b6675; }
