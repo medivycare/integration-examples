@@ -48,5 +48,7 @@ scheduled_task.lock
 # Cargo
 target/
 Cargo.lock
+# the examples are binaries: commit their lockfiles (CI runs with --locked)
+!examples/*/Cargo.lock
 **/*.rs.bk
 

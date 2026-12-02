@@ -7,7 +7,7 @@ API that integrators trip over.
 | Example | Language / stack | What it shows | Scopes it needs |
 |---|---|---|---|
 | [`examples/daily-digest-rust`](examples/daily-digest-rust) | Rust | A read-only daily digest: revenue, top sellers, expiring batches, low stock, open shifts | `reports:read`, `stock:read`, `pos:read` (+ `cost:read` for margin) |
-| [`examples/store-sync-go`](examples/store-sync-go) | Go (chi, sqlc, atlas) | Online-store stock and order sync: shop orders become Medivy sales, idempotently | `catalog:read`, `stock:read`, `stock:write`, `sales:write` |
+| [`examples/store-sync-go`](examples/store-sync-go) | Go (chi, sqlc, atlas) | Online-store stock and order sync: shop orders become Medivy sales, idempotently | `catalog:read`, `stock:read`, `stock:write`, `sales:write`; `sales:read` for refunds, `org:read` once to find the payment channel |
 | [`examples/supplier-intake-ts`](examples/supplier-intake-ts) | TypeScript (bun, hono, drizzle, react, `@medivy/sdk`) | Supplier invoice intake with an approval gate; journals are posted as a separate, deliberate step | `purchase:read`, `purchase:write`, `accounting:write` (finance key only) |
 
 ## Getting started
@@ -51,6 +51,7 @@ scripts/              helpers shared by the examples
 .github/workflows/    one CI job per language
 ```
 
-Status: the public API is being rolled out environment by environment, and the
-TypeScript SDK (`@medivy/sdk`) is not yet on npm — see the TypeScript example for
-how to install it from a local build until then.
+Status: the public API is being rolled out environment by environment. The
+TypeScript SDK is on npm as [`@medivy/sdk`](https://www.npmjs.com/package/@medivy/sdk)
+(0.3.0); the Go and Rust examples have no SDK and talk to the API directly,
+typed from the pinned contract.
